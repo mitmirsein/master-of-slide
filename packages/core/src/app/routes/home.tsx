@@ -1,4 +1,4 @@
-import { FolderInput, FolderPlus, MoreHorizontal, Pencil, Search, Trash2, X } from 'lucide-react';
+import { FolderInput, FolderPlus, MoreHorizontal, Pencil, Search, Sparkles, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import { DRAFT_ID, Sidebar } from '../components/sidebar/sidebar';
 import { SlideCanvas } from '../components/slide-canvas';
 import type { Folder, FolderIcon, SlideModule } from '../lib/sdk';
 import { loadSlide, slideIds } from '../lib/slides';
+import vaultNotes from '../lib/vault-data.json';
 
 export function Home() {
   const { manifest, create, update, remove, assign, renameSlide, deleteSlide } = useFolders();
@@ -151,8 +152,9 @@ export function Home() {
                   </span>
                 )}
               </span>
-              <div className="ml-auto w-full md:w-auto">
+              <div className="ml-auto flex w-full items-center gap-3 md:w-auto">
                 <SearchInput value={query} onChange={setQuery} />
+                <NewSlideDialog />
               </div>
             </div>
           </header>
@@ -724,6 +726,141 @@ function DeleteDialog({
           </Button>
           <Button variant="destructive" size="sm" disabled={submitting} onClick={confirm}>
             Delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+function NewSlideDialog() {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<'note' | 'theme'>('note');
+  const [selectedNote, setSelectedNote] = useState<string | null>(null);
+  const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+  const [noteSearch, setNoteSearch] = useState('');
+
+  const filteredNotes = vaultNotes.filter(note => 
+    note.title.toLowerCase().includes(noteSearch.toLowerCase()) || 
+    note.path.toLowerCase().includes(noteSearch.toLowerCase())
+  );
+
+  const themes = [
+    { id: 'theological-archive', name: 'Theological Archive', icon: '🏛️', desc: '신학적 권위, 목회적 온기' },
+    { id: 'research-brief', name: 'Research Brief', icon: '🔬', desc: '학술적, 정갈함' },
+    { id: 'paper-press', name: 'Paper Press', icon: '📜', desc: '클래식, 종이 질감' },
+    { id: 'editorial-noir', name: 'Editorial Noir', icon: '🎬', desc: '다크 모드, 시네마틱' },
+    { id: 'neon-terminal', name: 'Neon Terminal', icon: '📟', desc: '레트로 테크, 터미널' },
+    { id: 'neo-brutalism', name: 'Neo Brutalism', icon: '🎨', desc: '강렬함, 현대 예술' },
+    { id: 'marketing-future', name: 'Marketing Future', icon: '📉', desc: '세스 고딘 스타일, 역동적' },
+    { id: 'harness-engineering', name: 'Harness Engineering', icon: '⛓️', desc: '엔지니어링, 기술적' },
+  ];
+
+  const handleGenerate = () => {
+    // In a real agentic UI, this would emit an event or write to a file.
+    // For now, we simulate the "Intent" by showing a success state.
+    console.log('Generating slide for', selectedNote, 'with theme', selectedTheme);
+    alert(`[Agentic Intent Received]\n노트: ${selectedNote}\n테마: ${selectedTheme}\n\n에이전트가 코드를 생성하기 시작합니다!`);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button
+        onClick={() => {
+          setStep('note');
+          setOpen(true);
+        }}
+        className="h-8 gap-2 bg-brand text-brand-foreground shadow-[3px_3px_0_var(--foreground)] hover:bg-brand/90"
+      >
+        <Sparkles className="size-3.5" />
+        New Slide
+      </Button>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <span className="eyebrow">Generator</span>
+          <DialogTitle>{step === 'note' ? '어떤 노트를 슬라이드로 만들까요?' : '어떤 옷(테마)을 입혀드릴까요?'}</DialogTitle>
+          <DialogDescription>
+            {step === 'note' ? 'Obsidian 볼트에서 발표할 노트를 선택해 주세요.' : '발표의 성격에 맞는 디자인 테마를 골라보세요.'}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="mt-4 grid gap-4">
+          {step === 'note' ? (
+            <div className="grid gap-3">
+              <div className="relative mb-2">
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="워크스페이스 노트 검색..."
+                  value={noteSearch}
+                  onChange={(e) => setNoteSearch(e.target.value)}
+                  className="h-10 w-full rounded-[6px] border-2 border-foreground bg-background pl-10 pr-4 font-bold outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
+                  autoFocus
+                />
+              </div>
+              <div className="max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                <div className="grid gap-2">
+                  {filteredNotes.map((note) => (
+                    <button
+                      key={note.id}
+                      onClick={() => {
+                        setSelectedNote(note.title);
+                        setStep('theme');
+                      }}
+                      className="flex w-full items-center gap-3 rounded-[6px] border-2 border-foreground bg-card p-4 text-left shadow-[4px_4px_0_var(--foreground)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+                    >
+                      <div className="flex size-10 items-center justify-center rounded-full bg-accent text-xl">📝</div>
+                      <div className="min-w-0">
+                        <div className="font-bold">{note.title}</div>
+                        <div className="truncate text-xs text-muted-foreground">{note.path}</div>
+                      </div>
+                    </button>
+                  ))}
+                  {filteredNotes.length === 0 && (
+                    <div className="py-10 text-center text-muted-foreground">검색 결과가 없습니다.</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="grid grid-cols-2 gap-4">
+                {themes.map((theme) => (
+                  <button
+                    key={theme.id}
+                    onClick={() => setSelectedTheme(theme.id)}
+                    className={cn(
+                      'group relative flex flex-col items-center gap-3 rounded-[8px] border-2 border-foreground p-6 transition-all',
+                      selectedTheme === theme.id
+                        ? 'bg-brand text-brand-foreground shadow-[6px_6px_0_var(--foreground)]'
+                        : 'bg-card hover:bg-accent'
+                    )}
+                  >
+                    <div className="text-4xl">{theme.icon}</div>
+                    <div className="text-center">
+                      <div className="font-black">{theme.name}</div>
+                      <div className="text-[10px] opacity-70 uppercase tracking-widest">{theme.desc}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="mt-6">
+          {step === 'theme' && (
+            <Button variant="ghost" size="sm" onClick={() => setStep('note')}>
+              Back
+            </Button>
+          )}
+          <Button
+            size="sm"
+            disabled={!selectedTheme}
+            onClick={handleGenerate}
+            className="gap-2"
+          >
+            {step === 'note' ? 'Next' : 'Generate Slide ✨'}
           </Button>
         </DialogFooter>
       </DialogContent>

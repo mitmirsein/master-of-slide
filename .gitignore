@@ -10,3 +10,4 @@ dist
 .vite
 *.tsbuildinfo
 .turbo
+package-lock.json

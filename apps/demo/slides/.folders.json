@@ -1,4 +1,25 @@
 {
-  "folders": [],
-  "assignments": {}
+  "folders": [
+    {
+      "id": "f-templates",
+      "name": "Templates (샘플)",
+      "icon": {
+        "type": "emoji",
+        "value": "📋"
+      }
+    }
+  ],
+  "assignments": {
+    "ai-harness-workflow-ko": "f-templates",
+    "claude-code-intro": "f-templates",
+    "gpt-image-2-prompt-cheatsheet": "f-templates",
+    "harness-engineering": "f-templates",
+    "harness-engineering-ko": "f-templates",
+    "llm-fundamentals": "f-templates",
+    "nextjs-ppr-cache": "f-templates",
+    "open-slide-launch": "f-templates",
+    "raycast-api": "f-templates",
+    "seth-godin-marketing-future": "f-templates",
+    "ssh-explained": "f-templates"
+  }
 }
