@@ -58,6 +58,8 @@ that many precise `ImagePlaceholder` hints instead of bitmap assets.
    - 1920 x 1080 canvas discipline
    - one idea per page
    - top-level `export const design: DesignSystem = { ... }`
+   - **`export const notes = […]`**: Bullet-pointed speaker notes (`•`, `-`, `1.`) for Presenter View
+   - **`export const narration = […]`**: Natural spoken full sentences for TTS & MP4 export
    - Korean-safe typography when the note is Korean
 5. Use `create-slide-image-prompts` for exactly the requested number of
    generated image slots, unless the source note provides enough real assets to

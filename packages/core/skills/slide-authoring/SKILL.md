@@ -38,29 +38,44 @@ export default [Cover, Body] satisfies Page[];
 - `meta.title` (optional) shows in the slide header. Default is the folder name.
 - The slide id is the kebab-case folder name. Pick something short and descriptive (`q2-roadmap`, `team-offsite-2026`).
 
-### Narration (for MP4 export and the Audio Studio)
+### Speaker Notes & Narration (for Presenter View and MP4 Export)
 
-Every deck *should* also export a top-level `narration` array, one string per page, that reads naturally when spoken aloud. The Audio Studio uses it as the default script, and MP4 export bakes it into the bundled `.srt` subtitles + `.txt` script. Without it, MP4 export still works (it falls back to extracting visible page text), but the result is choppy.
+Every deck *should* export both a top-level `notes` array (for the presenter view) and a `narration` array (for TTS / MP4 export).
 
 ```tsx
 export const meta: SlideMeta = { title: 'My slide' };
 
-// Index-aligned with the page array below. Slot `undefined` (or just an
-// empty string) for slides that should auto-fall-back to visible text.
+// 1. Speaker Notes (Presenter View): Bullet-pointed summary for the presenter
+export const notes: (string | undefined)[] = [
+  `• 인사 및 도입: 오늘 다룰 핵심 주제 소개
+• 문제 제기: 기존 방식의 한계와 병목
+• 해결책: 본 발표에서 제시할 3대 원칙`,
+  `• 핵심 개념 설명: 아키텍처 다이어그램 분석
+• 강조 포인트: 성능 개선 30% 달성 비결
+• 다음 단계: 실제 데모 시연으로 연결`,
+];
+
+// 2. Narration (Audio Studio / MP4): Natural spoken sentences for TTS & subtitles
 export const narration: (string | undefined)[] = [
-  '안녕하세요. 첫 슬라이드의 내레이션입니다. 글이 아니라 입으로 말한다는 느낌으로 작성하세요.',
-  '두 번째 슬라이드. 보이는 텍스트와 다른 풀어쓴 설명이어도 좋습니다.',
-  // …one per page, length must equal the default array's length
+  '안녕하세요. 오늘 우리는 기존 방식의 한계를 극복하고 성능을 극대화하는 세 가지 핵심 원칙에 대해 이야기하고자 합니다.',
+  '두 번째 슬라이드에서는 실제 시스템 아키텍처와 함께 30%의 성능 개선을 달성한 비결을 설명드리겠습니다.',
 ];
 
 export default [Cover, Body] satisfies Page[];
 ```
 
 Notes on style:
-- Speak in full sentences. Avoid bullet fragments ("• ABC") since TTS reads them awkwardly.
-- Korean and English both work. Match the deck's primary language; mixed languages within one slide are fine.
-- ~30–80 words per slide is a comfortable narration length; longer scripts will lengthen the MP4 segment automatically.
-- Use `meta.notes?: (string | undefined)[]` for *speaker* notes (presenter view). The Audio Studio falls back to `notes[i]` if `narration[i]` is missing — useful when you want one source of truth for both.
+- **`notes` (Presenter View / 프리젠터 대본 품질 기준)**:
+  1. **형식 (Bullet points & High Quality Delivery Cues)**:
+     * 단순 키워드나 미완성 어절(`~속에서.`, `~현실.`, `~소개.` ❌) 작성 절대 금지.
+     * 강단에서 발표자가 즉시 말할 수 있는 **완결된 행동 큐 & 스피치 요점(Actionable Speech Cues)**​으로 작성:
+       - **청중 공감/오프닝 큐**: 공감 질문, 현장 문제의식, 톤 조절 팁
+       - **핵심 메시지 (Key Message)**: 슬라이드가 전하고자 하는 본질적 주장과 세부 논거
+       - **다음 슬라이드 브릿지 (Transition)**: 자연스러운 다음 슬라이드 연결 멘트
+  2. **서체 (Gothic / Sans-serif)**: 고딕체(Pretendard, Noto Sans KR 등)로 렌더링되어 한눈에 직관적으로 가독.
+  3. **문단형식 (Hanging indent)**: 줄바꿈 시 블릿 기호 뒷부분으로 자동 내어쓰기 정렬 적용.
+- **`narration` (TTS / MP4 Export)**: Speak in full, natural sentences without bullet fragments. Length of 30–80 words per slide is ideal.
+- If only one is provided, the Audio Studio and Presenter View gracefully cross-fallback to the other, but authoring **both** yields the best presentation experience.
 
 ## Canvas
 

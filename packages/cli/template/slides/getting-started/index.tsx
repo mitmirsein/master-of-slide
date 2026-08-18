@@ -3385,10 +3385,63 @@ const DeployAnywhere: Page = () => {
   );
 };
 
-// ─── Slide export ────────────────────────────────────────────────────────────
 export const meta: SlideMeta = {
   title: 'Getting started with open-slide',
 };
+
+// Speaker notes for presenter view (Gothic font · Bullet points · Hanging indent)
+export const notes: (string | undefined)[] = [
+  `• Introduction to open-slide: The developer-first presentation framework
+• Core promise: Code your slides in React, tweak visually in the browser, deploy anywhere`,
+
+  `• Agent-Agnostic architecture:
+  - Works with Claude Code, Cursor, Codex, Gemini, or any AI coding agent
+  - Clean TypeScript/JSX file contract with zero magic`,
+
+  `• Free-form layout flexibility:
+  - Fixed 1920×1080 canvas scales responsively
+  - Standard React, Tailwind CSS, or inline styles with zero constraints`,
+
+  `• Quick setup with open-slide init:
+  - Scaffold a new presentation deck in seconds
+  - Hot-reloading development server powered by Vite`,
+
+  `• Prompt-driven slide creation:
+  - Convert markdown notes or outlines into slides using AI agent skills
+  - Automated visual hierarchy, type scaling, and palette coordination`,
+
+  `• Real-time visual editing:
+  - Design panel for instant palette, typography, and token adjustments
+  - CSS variables binding via var(--osd-*)`,
+
+  `• Local asset management:
+  - Drag-and-drop image and media imports under slides/<id>/assets/
+  - Built-in placeholder fallback hints for missing assets`,
+
+  `• Inspect & point-and-click feedback:
+  - Click any slide element to leave precise design comments
+  - Generates machine-readable @slide-comment directives for AI agents`,
+
+  `• One-command comment application:
+  - Agents read comments and make surgical code edits
+  - Zero manual copy-pasting of revision instructions`,
+
+  `• Rich theme ecosystem:
+  - Official themes (editorial-noir, paper-press, neon-terminal, neo-brutalism)
+  - Extract and reuse themes across different decks with ease`,
+
+  `• Git-native workflow:
+  - Full version control, PR reviews, and team collaboration
+  - No proprietary binary presentation file locks`,
+
+  `• Universal deployment options:
+  - Export to standalone static HTML, Netlify, Vercel, or Cloudflare Pages
+  - Render to MP4 video or PDF handouts with one command`,
+
+  `• Summary & next steps:
+  - Run pnpm dev to start building your next presentation
+  - Explore the docs and agent skills for advanced workflows`
+];
 
 export default [
   Cover,

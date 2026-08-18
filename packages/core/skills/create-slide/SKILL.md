@@ -64,7 +64,10 @@ Consult the `frontend-design` skill for deeper aesthetic guidance if the user wa
 
 ## Step 6 — Write `slides/<id>/index.tsx`
 
-Read the **`slide-authoring`** skill before writing — it covers the file contract, canvas rules, type scale, spacing, and asset imports, and it includes a starter template you can copy. Don't duplicate that knowledge here; use it.
+Read the **`slide-authoring`** skill before writing — it covers the file contract, canvas rules, type scale, spacing, asset imports, and the starter template:
+- Always emit **`export const notes = […]`**: Bullet-pointed speaker notes (`•`, `-`, `1.`) for Presenter View so the presenter can glance and deliver naturally.
+- Always emit **`export const narration = […]`**: Natural spoken full sentences (30–80 words, no bullet fragments) for Audio Studio TTS and MP4 export.
+- Copy the standard `Page` components and design system tokens. Don't duplicate that knowledge here; use it.
 
 ## Step 7 — Self-review
 

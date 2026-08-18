@@ -186,9 +186,16 @@ export function Presenter() {
 
           <div className="flex min-h-0 flex-1 flex-col gap-2">
             <SectionLabel>Speaker notes</SectionLabel>
-            <div className="min-h-0 flex-1 overflow-y-auto rounded-[6px] border border-white/10 bg-black/40 p-3 text-[13.5px] leading-relaxed whitespace-pre-wrap text-white/85">
+            <div className="min-h-0 flex-1 overflow-y-auto rounded-[6px] border border-white/10 bg-black/40 p-3.5 text-[14.5px] leading-[1.75] break-keep text-white/90 font-sans">
               {note?.trim() ? (
-                note
+                <FormattedNotes text={note} />
+              ) : slide.narration?.[index]?.trim() ? (
+                <div className="text-white/80">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-white/40">
+                    [Fallback from Narration]
+                  </span>
+                  <FormattedNotes text={slide.narration[index]!} />
+                </div>
               ) : (
                 <span className="text-white/40">
                   No speaker notes for this slide. Add{' '}
@@ -381,3 +388,33 @@ function ElapsedClock({ startedAt }: { startedAt: number }) {
     </time>
   );
 }
+
+function FormattedNotes({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <div className="flex flex-col gap-2 font-sans">
+      {lines.map((line, i) => {
+        const trimmed = line.trim();
+        if (!trimmed) return <div key={i} className="h-2" />;
+
+        let level = 0;
+        if (line.startsWith('    ') || line.startsWith('\t\t')) level = 2;
+        else if (line.startsWith('  ') || line.startsWith('\t')) level = 1;
+
+        const indentClass =
+          level === 2
+            ? 'pl-[3.85em] -indent-[1.35em] text-white/75'
+            : level === 1
+              ? 'pl-[2.6em] -indent-[1.35em] text-white/85'
+              : 'pl-[1.35em] -indent-[1.35em] text-white/95';
+
+        return (
+          <div key={i} className={cn('break-keep leading-[1.7]', indentClass)}>
+            {trimmed}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
